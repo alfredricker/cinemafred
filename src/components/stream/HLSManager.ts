@@ -64,11 +64,16 @@ export class HLSManager {
       maxMaxBufferLength: 600,
       maxBufferSize: 60 * 1000 * 1000,
       maxBufferHole: 0.5,
-      // Let hls.js retry a few times before we mark it as failed
-      fragLoadingMaxRetry: 2,
-      fragLoadingMaxRetryTimeout: 4000,
-      fragLoadingRetryDelay: 500,
-      fragLoadingTimeOut: 8000,
+      // maxLoadTimeMs caps the whole segment download, not just time-to-first-byte.
+      // 1080p segments are ~2.5MB, so this must leave room for slow connections.
+      fragLoadPolicy: {
+        default: {
+          maxTimeToFirstByteMs: 10000,
+          maxLoadTimeMs: 60000,
+          timeoutRetry: { maxNumRetry: 4, retryDelayMs: 0, maxRetryDelayMs: 0 },
+          errorRetry: { maxNumRetry: 3, retryDelayMs: 1000, maxRetryDelayMs: 8000 },
+        },
+      },
       // No custom loader - use default HLS.js loader
     };
 
@@ -151,6 +156,7 @@ export class HLSManager {
   }
 
   private handleFragLoaded(event: Events.FRAG_LOADED, data: FragLoadedData): void {
+    this.retryCount = 0;
     this.currentStats.loadedBytes += data.frag.byteLength || 0;
     this.config.onStatsUpdate({ ...this.currentStats });
   }
@@ -160,7 +166,9 @@ export class HLSManager {
 
     const details = data.details as string | undefined;
     const isParsingError = data.type === ErrorTypes.MEDIA_ERROR && details === ErrorDetails.FRAG_PARSING_ERROR;
-    const isNetworkError = data.type === ErrorTypes.NETWORK_ERROR && (data.details === ErrorDetails.FRAG_LOAD_ERROR || data.details === ErrorDetails.FRAG_LOAD_TIMEOUT);
+    // Timeouts mean a slow connection, not a bad segment, so they go through the generic
+    // fatal path (restart loading) instead of being skipped.
+    const isNetworkError = data.type === ErrorTypes.NETWORK_ERROR && data.details === ErrorDetails.FRAG_LOAD_ERROR;
     const isBufferAppendingError =
       data.type === ErrorTypes.MEDIA_ERROR &&
       (details === 'bufferAppendingError' || details === 'bufferAppendError');
@@ -209,6 +217,9 @@ export class HLSManager {
           return;
         }
         this.startSegmentSkipTimer();
+      } else if (data.fatal && this.hls && !this.hlsLoadingStopped) {
+        // hls.js stops loading on fatal errors; resume so the segment gets another attempt.
+        this.hls.startLoad();
       }
       return;
     } else if (data.fatal) {
