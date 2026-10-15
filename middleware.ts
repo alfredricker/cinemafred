@@ -39,7 +39,7 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Vinext/Next 16 compatibility: expose middleware as proxy export.
+// Next 16 renamed middleware to proxy; export both names.
 export const proxy = middleware;
 export default middleware;
 

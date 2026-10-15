@@ -27,31 +27,6 @@ export interface QualityLevel {
   bitrate: number;
 }
 
-export interface VideoPlayerState {
-  videoError: string | null;
-  retryCount: number;
-  isHLSSupported: boolean;
-  availableQualities: string[];
-  currentQuality: string;
-  hlsStats: HLSStats;
-}
-
-export interface VideoControlsProps {
-  onBack: () => void;
-  subtitleOptions: SubtitleOption[];
-  activeSubtitleId: string | null;
-  subtitlesLoading: boolean;
-  onSubtitleChange: (id: string | null) => void;
-  showSubtitleMenu: boolean;
-  onToggleSubtitleMenu: () => void;
-  isHLSSupported: boolean;
-  availableQualities: string[];
-  currentQuality: string;
-  showQualityMenu: boolean;
-  onToggleQualityMenu: () => void;
-  onQualityChange: (quality: string) => void;
-}
-
 export interface QualitySelectorProps {
   availableQualities: string[];
   currentQuality: string;

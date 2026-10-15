@@ -13,46 +13,25 @@
     "create-admin": "tsx scripts/create-admin.ts",
     "check-db": "tsx scripts/check-db.ts",
     "update-admin-password": "tsx scripts/update-admin-password.ts",
-    "migrate-movies": "tsx scripts/migrate-movies.ts",
     "add-movie": "tsx scripts/add-movie.ts",
-    "cleanup-blobs": "tsx scripts/cleanup-blobs.ts",
-    "delete-movie": "tsx scripts/delete-movie.ts",
-
-    "migrate-db-paths": "tsx scripts/migrate-db-paths.ts",
-    "cf:secrets": "node scripts/push-wrangler-secrets.mjs"
+    "delete-movie": "tsx scripts/delete-movie.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.896.0",
-    "@aws-sdk/s3-request-presigner": "^3.726.1",
     "@prisma/client": "^5.9.1",
-    "@types/express": "^5.0.3",
-    "@types/multer": "^2.0.0",
-    "@types/video.js": "^7.3.58",
-    "@xmldom/xmldom": "^0.8.11",
-    "bcrypt": "^5.1.1",
     "bcryptjs": "^2.4.3",
-    "express": "^5.1.0",
     "hls.js": "^1.6.12",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.469.0",
-    "multer": "^2.0.2",
-    "pg": "^8.11.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "sharp": "^0.33.5",
-    "uuid": "^9.0.1",
-    "video.js": "^8.23.4",
-    "ws": "^8.19.0"
+    "sharp": "^0.33.5"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.26.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.7",
     "@types/node": "^20.17.12",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
-    "@types/uuid": "^9.0.8",
-    "@vitejs/plugin-rsc": "^0.5.21",
     "autoprefixer": "^10.4.17",
     "dotenv": "^16.4.7",
     "eslint": "^8.56.0",
@@ -60,12 +39,8 @@
     "next": "^16.1.6",
     "postcss": "^8.4.33",
     "prisma": "^5.9.1",
-    "react-server-dom-webpack": "^19.2.4",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.7.0",
-    "typescript": "^5.3.3",
-    "vinext": "^0.0.24",
-    "vite": "^7.3.1",
-    "wrangler": "^4.71.0"
+    "typescript": "^5.3.3"
   }
 }

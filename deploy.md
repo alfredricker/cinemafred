@@ -1,11 +1,11 @@
-For the current Next.js/NixOS playback rollout, see [playback protection](docs/playback-protection.md).
-The older vinext/Worker commands below do not apply the Nginx protection.
+# Deploy
 
-npm run build:vinext
-npx vinext deploy
+`scripts/deploy.sh` builds the standalone app, rsyncs it to `main-node`, applies any
+pending Prisma migrations and restarts the `cinemafred` service.
 
-### logs
-npx wrangler tail --format pretty
+```bash
+./scripts/deploy.sh
+```
 
-### check this
-https://dash.cloudflare.com/17eb349fd2bf73bcaa03d603e8152f91/cinemafred.com/security/security-rules
+Playback depends on the Nginx front end in `~/Projects/nix-server-cluster/main-node.nix`.
+See [playback protection](docs/playback-protection.md) for the auth model and rollout checks.
