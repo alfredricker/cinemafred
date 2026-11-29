@@ -4,6 +4,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Film, Lock, User } from 'lucide-react';
 
+function focusableFields(form: HTMLFormElement | null): HTMLElement[] {
+  return Array.from(form?.querySelectorAll<HTMLElement>('input, button:not([disabled])') ?? []);
+}
+
 export default function TVLoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -31,17 +35,31 @@ export default function TVLoginPage() {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const focusable = Array.from(
-      formRef.current?.querySelectorAll<HTMLElement>('input, button:not([disabled])') ?? []
-    );
-    const idx = focusable.indexOf(document.activeElement as HTMLElement);
-    if (idx === -1) return;
-    e.preventDefault();
-    const next = e.key === 'ArrowDown' ? focusable[idx + 1] : focusable[idx - 1];
-    next?.focus();
+  // Index of the last focused field, so the arrows still work after the Samsung TV's
+  // keyboard closes: closing it takes focus off the input, which leaves nothing focused.
+  const lastFocused = useRef(0);
+
+  const handleFocus = (e: React.FocusEvent) => {
+    const idx = focusableFields(formRef.current).indexOf(e.target as HTMLElement);
+    if (idx !== -1) lastFocused.current = idx;
   };
+
+  // Up/Down move between the fields. On the document, not the form, so the keys arrive
+  // even when no field has focus. While the TV keyboard is open it takes the arrow keys.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const fields = focusableFields(formRef.current);
+      if (fields.length === 0) return;
+      e.preventDefault();
+      const idx = fields.indexOf(document.activeElement as HTMLElement);
+      const from = idx === -1 ? lastFocused.current : idx;
+      const to = Math.max(0, Math.min(fields.length - 1, from + (e.key === 'ArrowDown' ? 1 : -1)));
+      fields[to].focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-black">
@@ -51,7 +69,7 @@ export default function TVLoginPage() {
           <h1 className="mt-6 text-5xl font-bold text-white">CinemaFred</h1>
         </div>
 
-        <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-6">
+        <form ref={formRef} onSubmit={handleSubmit} onFocus={handleFocus} className="space-y-6">
           <div className="relative">
             <User className="absolute left-5 top-1/2 -translate-y-1/2 h-7 w-7 text-gray-400 pointer-events-none" />
             <input

@@ -36,6 +36,20 @@ function isHomeScreen(): boolean {
   return HOME_PATHS.includes(path);
 }
 
+/**
+ * Cloudflare Web Analytics (injected at the edge) wraps history.pushState and sends a
+ * JSON Blob with navigator.sendBeacon on every client-side navigation. Chromium 69 (2020
+ * Samsung TVs) throws on that (crbug.com/490015), the throw escapes through Next's router
+ * and the app shows "Application error". A beacon that can't be sent should just fail.
+ */
+function guardSendBeacon() {
+  const original = navigator.sendBeacon?.bind(navigator);
+  if (!original) return;
+  navigator.sendBeacon = (url, data) => {
+    try { return original(url, data); } catch { return false; }
+  };
+}
+
 /** Sends a key press to the page and reports whether a handler took it. */
 function pressKey(key: string, repeat = false): boolean {
   const target = document.activeElement ?? document.body;
@@ -51,6 +65,7 @@ export function TizenRemote() {
 
   useEffect(() => {
     if (!/Tizen/i.test(navigator.userAgent)) return;
+    guardSendBeacon();
 
     // Remote pages may not get the Tizen API; the launcher page registered the keys already.
     const api = tizenApi();

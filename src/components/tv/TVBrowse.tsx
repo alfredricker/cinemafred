@@ -319,7 +319,9 @@ export function TVBrowse() {
                 onClick={() => goToMovie(movie.id)}
                 className={`cursor-pointer transition-all duration-150 ${isFocused ? 'scale-105' : 'scale-100 opacity-70'}`}
               >
-                <div className={`relative aspect-[27/40] rounded-xl overflow-hidden bg-gray-900 ${isFocused ? 'ring-4 ring-white shadow-2xl' : ''}`}>
+                {/* pt-[148.148%] = 40/27 of the width. Not aspect-ratio: the 2020 Samsung TVs
+                    (Chromium 69) don't support it and would give the poster zero height. */}
+                <div className={`relative pt-[148.148%] rounded-xl overflow-hidden bg-gray-900 ${isFocused ? 'ring-4 ring-white shadow-2xl' : ''}`}>
                   <Image src={imageUrl} alt={movie.title} fill sizes="20vw" className="object-cover" />
                 </div>
                 <div className={`mt-3 transition-opacity ${isFocused ? 'opacity-100' : 'opacity-60'}`}>

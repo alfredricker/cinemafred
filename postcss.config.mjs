@@ -3,6 +3,7 @@ const config = {
   plugins: {
     tailwindcss: {},
     autoprefixer: {},
+    './postcss-chrome69.cjs': {},
   },
 };
 
